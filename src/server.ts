@@ -7,6 +7,7 @@ import { responseUnifider } from "../middlewares/responseUndifider";
 import { userRouter } from "./user/user.routes";
 import CourseRouter from "./course/course.routes";
 import { errorHandler } from "../Error/utils/errorHandler";
+import "../service/mongoose.service";
 
 const PORT = getEnvOrThrow("PORT");
 
@@ -32,4 +33,5 @@ app.use((err: unknown, req: Request, res: Response, next: NextFunction) => {
 });
 if (process.env.NODE_ENV !== "test") {
   app.listen(PORT);
+  console.log(`Server is running on port ${PORT}`);
 }

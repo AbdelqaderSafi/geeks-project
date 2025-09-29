@@ -73,6 +73,7 @@ export interface IEnv {
   PORT: string;
   JWT_SECRET: string;
   NODE_ENV: "devlopment" | "production" | "test";
+  MONGODB_URL: string;
 }
 
 declare global {
