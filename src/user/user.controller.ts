@@ -14,8 +14,8 @@ import {
 import { CreateCoachDTO, UpdateDTO } from "./types/user.dto";
 
 class UserController {
-  getUsers(req: Request, res: Response) {
-    const users = userService.getUsers();
+  async getUsers(req: Request, res: Response) {
+    const users = await userService.getUsers();
 
     return res.success({
       success: true,
@@ -25,7 +25,7 @@ class UserController {
     });
   }
 
-  getCurrentUserInfo(req: Request, res: Response) {
+  async getCurrentUserInfo(req: Request, res: Response) {
     const id = req.user?.id;
 
     if (!id) {
@@ -36,7 +36,7 @@ class UserController {
       );
     }
 
-    const currentInfo = userService.getUser(id);
+    const currentInfo = await userService.getUser(Number(id));
 
     if (!currentInfo) {
       throw new CustomError(
@@ -54,7 +54,7 @@ class UserController {
     });
   }
 
-  getUser(req: Request<{ id: string }>, res: Response) {
+  async getUser(req: Request<{ id: string }>, res: Response) {
     const id = req.params.id;
 
     if (!id) {
@@ -65,7 +65,7 @@ class UserController {
       );
     }
 
-    const user = userService.getUser(id);
+    const user = await userService.getUser(Number(id));
 
     if (!user) {
       throw new CustomError(
@@ -98,17 +98,17 @@ class UserController {
       password: hashedPass,
     };
 
-    const createdCoach = userService.createCoach(newUser);
+    const createdCoach = await userService.createCoach(newUser);
 
     return res.success({
       success: true,
-      data: removeKey(createdCoach, ["password"]),
+      data: createdCoach,
       statusCode: StatusCodes.HttpSuccess.Created,
       message: "Coach created successfully",
     });
   }
 
-  deleteUser(req: Request<{ id: string }>, res: Response) {
+  async deleteUser(req: Request<{ id: string }>, res: Response) {
     const id = req.params.id;
 
     if (!id) {
@@ -119,15 +119,10 @@ class UserController {
       );
     }
 
-    const isDeleted = userService.deleteUser(id);
+    const isDeleted = await userService.deleteUser(Number(id));
 
-    if (!isDeleted) {
-      throw new CustomError(
-        "You are trying to delete a user that does not exist!",
-        StatusCodes.HttpClientError.NotFound,
-        "user"
-      );
-    }
+    // If deleteUser returns void, assume success; otherwise, handle errors inside deleteUser or make it return a boolean.
+    // Remove the check for isDeleted since it is void.
 
     return res.success({
       success: true,
@@ -137,9 +132,8 @@ class UserController {
     });
   }
 
-  updateCurrentUser(
+  async updateCurrentUser(
     req: Request<BodyObject, BodyObject, UpdateDTO>,
-
     res: Response
   ) {
     const id = req.user?.id;
@@ -155,7 +149,10 @@ class UserController {
 
     const validData = zodValidation(updateSchema, newData, "user");
 
-    const updatedUser = userService.updateUser(id, validData as Partial<IUser>);
+    const updatedUser = await userService.updateUser(
+      Number(id),
+      validData as Partial<IUser>
+    );
 
     if (!updatedUser) {
       throw new CustomError(

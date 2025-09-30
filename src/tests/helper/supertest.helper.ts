@@ -9,24 +9,24 @@ let generalToken = generateToken({
   email: user1.email,
   name: user1.name,
   role: user1.role,
-  sub: user1.id,
+  sub: user1.id.toString(),
 });
 
 let adminAndCoachToken;
 let studentToken;
-if (user1.role === "admin" || user1.role === "coach") {
+if (user1.role === "ADMIN" || user1.role === "COACH") {
   adminAndCoachToken = generateToken({
     email: user1.email,
     name: user1.name,
     role: user1.role,
-    sub: user1.id,
+    sub: user1.id.toString(),
   });
 } else {
   studentToken = generateToken({
     email: user1.email,
     name: user1.name,
     role: user1.role,
-    sub: user1.id,
+    sub: user1.id.toString(),
   });
 }
 

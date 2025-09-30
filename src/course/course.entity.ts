@@ -1,7 +1,3 @@
-import { IBaseData } from "../shared/types";
+import { Course as PrismaCourse } from "../generated/prisma";
 
-export interface ICourse extends IBaseData {
-  title: string;
-  description: string;
-  image?: string;
-}
+export type ICourse = PrismaCourse;

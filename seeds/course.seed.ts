@@ -1,15 +1,14 @@
 import { faker } from "@faker-js/faker";
-// const { faker } = require("@faker-js/faker");
-import { ICourse } from "../src/course/course.entity";
+import { Course } from "../src/generated/prisma";
 
 export function createRandomCourse() {
-  const randomCourse: ICourse = {
-    id: faker.string.uuid(),
-    title: faker.lorem.sentence(3),
-    description: faker.lorem.sentence(8),
-    image: faker.image.avatar(),
-    createdAt: faker.date.past(),
-    updatedAt: faker.date.anytime(),
+  const randomCourse: Omit<Course, "id"> = {
+    title: faker.lorem.sentence(),
+    description: faker.lorem.sentence(),
+    image: faker.image.url(),
+    createdAt: new Date(),
+    updatedAt: new Date(),
+    coachId: faker.number.int(),
   };
   return randomCourse;
 }

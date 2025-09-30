@@ -7,16 +7,16 @@ const router = Router();
 
 router.use(authMiddleware);
 
-router.get("/", rolesMiddleware(["admin"]), userController.getUsers);
+router.get("/", rolesMiddleware(["ADMIN"]), userController.getUsers);
 
 router.get("/me", userController.getCurrentUserInfo);
 
 router.put("/me", userController.updateCurrentUser);
 
-router.get("/:id", rolesMiddleware(["admin"]), userController.getUser);
+router.get("/:id", rolesMiddleware(["ADMIN"]), userController.getUser);
 
-router.post("/coach", rolesMiddleware(["admin"]), userController.createCoach);
+router.post("/coach", rolesMiddleware(["ADMIN"]), userController.createCoach);
 
-router.delete("/:id", rolesMiddleware(["admin"]), userController.deleteUser);
+router.delete("/:id", rolesMiddleware(["ADMIN"]), userController.deleteUser);
 
 export const userRouter = router;

@@ -1,10 +1,9 @@
-import BaseRepo from "../shared/baseRepo";
-import { ICourse } from "./course.entity";
-import { COURSES_DATA } from "./course.data";
+import { BaseRepo } from "../shared/baseRepo";
+import { Course } from "../generated/prisma";
 
-class CourseRepo extends BaseRepo<ICourse> {
+class CourseRepo extends BaseRepo<Course> {
   constructor() {
-    super(COURSES_DATA);
+    super("course");
   }
 }
 

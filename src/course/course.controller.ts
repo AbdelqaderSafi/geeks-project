@@ -12,17 +12,9 @@ import {
 import { CreatCourseDTO, UpdateCourseDTO } from "./types/course.dto";
 
 class CourseController {
-  getCourses(req: Request, res: Response) {
-    const courses = courseService.getCourses();
+  async getCourses(req: Request, res: Response) {
+    const courses = await courseService.getCourses();
 
-    if (courses.length === 0) {
-      return res.success({
-        success: true,
-        data: courses,
-        statusCode: StatusCodes.HttpSuccess.NoContent,
-        message: "There are no courses yet",
-      });
-    }
     return res.success({
       success: true,
       data: courses,
@@ -31,7 +23,7 @@ class CourseController {
     });
   }
 
-  getCourseById(req: Request<{ id: string }>, res: Response) {
+  async getCourseById(req: Request<{ id: string }>, res: Response) {
     const id = req.params.id;
 
     if (!id) {
@@ -42,7 +34,7 @@ class CourseController {
       });
     }
 
-    const course = courseService.getCourse(id);
+    const course = await courseService.getCourse(Number(id));
 
     if (!course) {
       return res.error({
@@ -60,7 +52,7 @@ class CourseController {
     });
   }
 
-  createCourse(
+  async createCourse(
     req: Request<BodyObject, BodyObject, CreatCourseDTO>,
     res: Response
   ) {
@@ -72,8 +64,7 @@ class CourseController {
       "/images/42453009_1107123126122822_5845019373923729408_n.png";
     const image = req.file ? `/images/${req.file.filename}` : defaultImagePath;
 
-    // images\42453009_1107123126122822_5845019373923729408_n.png
-    const course = courseService.createCourse({ ...validData, image });
+    const course = await courseService.createCourse({ ...validData, image });
 
     return res.success({
       success: true,
@@ -93,11 +84,9 @@ class CourseController {
 
     const validData = zodValidation(updateCourseSchema, courseData, "course");
 
-    const defaultImagePath =
-      "/images/42453009_1107123126122822_5845019373923729408_n.png";
-    const image = req.file ? `/images/${req.file.filename}` : defaultImagePath;
+    const image = req.file ? `/images/${req.file.filename}` : null;
 
-    const existing = courseService.getCourse(id);
+    const existing = await courseService.getCourse(Number(id));
 
     if (!existing) {
       if (req.file) {
@@ -111,7 +100,7 @@ class CourseController {
       });
     }
 
-    const updatedCourse = courseService.updateCourse(id, {
+    const updatedCourse = await courseService.updateCourse(Number(id), {
       ...(validData as UpdateCourseDTO),
       image,
     });
@@ -133,7 +122,7 @@ class CourseController {
   async deleteCourse(req: Request<{ id: string }>, res: Response) {
     const id = req.params.id;
 
-    const course = courseService.getCourse(id);
+    const course = await courseService.getCourse(Number(id));
 
     if (!course) {
       return res.error({
@@ -143,7 +132,7 @@ class CourseController {
       });
     }
 
-    courseService.deleteCourse(id);
+    await courseService.deleteCourse(Number(id));
 
     if (course.image) {
       const fileName = path.basename(course.image);

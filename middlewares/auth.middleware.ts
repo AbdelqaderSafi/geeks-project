@@ -11,30 +11,34 @@ export const authMiddleware = (
 ) => {
   const authHeader = req.headers.authorization;
 
-  if (authHeader) {
-    const token = destructToken(authHeader);
-
-    try {
-      const tokenPayload = verifyToken(token);
-
-      req.user = {
-        id: tokenPayload.sub,
-        role: tokenPayload.role,
-      };
-
-      next();
-    } catch (err: unknown) {
-      throw new CustomError(
-        "user is not authorized",
+  if (!authHeader) {
+    return next(
+      new CustomError(
+        "Authorization header is missing",
         StatusCodes.HttpClientError.Unauthorized,
         "auth"
-      );
-    }
-  } else {
-    throw new CustomError(
-      "user is not authorized",
-      StatusCodes.HttpClientError.Unauthorized,
-      "auth"
+      )
+    );
+  }
+
+  try {
+    const token = destructToken(authHeader);
+    const tokenPayload = verifyToken(token);
+
+    req.user = {
+      id: tokenPayload.sub,
+      role: tokenPayload.role,
+    };
+
+    next();
+  } catch (err: unknown) {
+    console.log("Auth error:", err);
+    return next(
+      new CustomError(
+        "Invalid or expired token",
+        StatusCodes.HttpClientError.Unauthorized,
+        "auth"
+      )
     );
   }
 };

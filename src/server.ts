@@ -15,11 +15,11 @@ app.use(express.json());
 app.use(express.urlencoded());
 
 app.use(responseUnifider);
-app.use("api/v1/auth", authRouter);
+app.use("/api/v1/auth", authRouter);
 
 app.use("/api/v1/users", userRouter);
 
-app.use("/api/v1/course", CourseRouter);
+app.use("/api/v1/courses", CourseRouter);
 
 app.use((req: Request, res: Response) => {
   const path = req.path;
@@ -27,9 +27,11 @@ app.use((req: Request, res: Response) => {
 });
 
 app.use((err: unknown, req: Request, res: Response, next: NextFunction) => {
-  console.log(err);
+  console.log("Error caught:", err);
   errorHandler(err, res);
 });
 if (process.env.NODE_ENV !== "test") {
-  app.listen(PORT);
+  app.listen(PORT, () => {
+    console.log(`Server is running on port ${PORT}`);
+  });
 }

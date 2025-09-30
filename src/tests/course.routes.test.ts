@@ -9,9 +9,9 @@ import { extractFields } from "../../utils/object.util";
 import courseRepo from "../course/course.repo";
 
 describe("course routes endpoint", () => {
-  describe("/api/v1/course", () => {
+  describe("/api/v1/courses", () => {
     it("should return array of courses", async () => {
-      const response = await authedTestAgent.get("/api/v1/course");
+      const response = await authedTestAgent.get("/api/v1/courses");
       expect(response.statusCode).toBe(200);
       expect(response.body).toEqual({
         data: expect.any(Array),
@@ -31,7 +31,7 @@ describe("course routes endpoint", () => {
       console.log(`I'm a ${user1.role}`);
     });
     it("should return empty array", async () => {
-      const response = await authedTestAgent.get("/api/v1/course");
+      const response = await authedTestAgent.get("/api/v1/courses");
 
       expect(response.statusCode).toBe(200);
 
@@ -47,14 +47,14 @@ describe("course routes endpoint", () => {
     });
   });
 
-  describe("/api/v1/course", () => {
+  describe("/api/v1/courses", () => {
     it("should create course and return course", async () => {
       const newCourse = extractFields(createRandomCourse(), [
         "title",
         "description",
       ]);
       const response = await adminAndCoachAuthedTestAgent
-        .post("/api/v1/course")
+        .post("/api/v1/courses")
         .send(newCourse);
 
       expect(response.body).toEqual({
@@ -81,7 +81,7 @@ describe("course routes endpoint", () => {
         "description",
       ]);
       const response = await adminAndCoachAuthedTestAgent
-        .post("/api/v1/course")
+        .post("/api/v1/courses")
         .send(newCourse);
 
       console.log(`I'm a ${user1.role}`);
@@ -96,7 +96,7 @@ describe("course routes endpoint", () => {
         "description",
       ]);
       const response = await studntAuthedTestAgent
-        .post("/api/v1/course")
+        .post("/api/v1/courses")
         .send(newCourse);
       console.log(`I'm a ${user1.role}`);
       expect(response.body).toEqual({

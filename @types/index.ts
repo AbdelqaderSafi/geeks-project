@@ -7,9 +7,9 @@ enum EModules {
   COURSE = "course",
 }
 export enum ERoles {
-  ADMIN = "admin",
-  COACH = "coach",
-  STUDENT = "student",
+  ADMIN = "ADMIN",
+  COACH = "COACH",
+  STUDENT = "STUDENT",
 }
 
 export type TRoles = `${ERoles}`;
@@ -90,7 +90,7 @@ export interface ApiSuccess<T = unknown> {
 
 export interface ApiFail {
   success: false;
-  statusCode: StatusCodes.HttpClientError | StatusCodes.HttpServerError;
+  statusCode: number;
   message: string;
 }
 declare global {
@@ -98,7 +98,7 @@ declare global {
     interface Request {
       user?: {
         id: string;
-        role?: "admin" | "coach" | "student";
+        role?: "ADMIN" | "COACH" | "STUDENT";
       };
     }
 

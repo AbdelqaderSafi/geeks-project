@@ -1,14 +1,18 @@
-import baseRepo from "../shared/baseRepo";
-import { USERS_DATA } from "./user.data";
-import { IUser } from "./user.entity";
+import { User } from "../generated/prisma";
+import { BaseRepo } from "../shared/baseRepo";
 
-class UserRepo extends baseRepo<IUser> {
+class UserRepo extends BaseRepo<User> {
   constructor() {
-    super(USERS_DATA);
+    super("user");
   }
 
-  findByEmail(email: string) {
-    return this.findBy("email", email);
+  async findByEmail(email: string): Promise<User | null> {
+    const user = await this.prisma.user.findUnique({
+      where: {
+        email: email,
+      },
+    });
+    return user;
   }
 }
 
