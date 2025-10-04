@@ -1,7 +1,12 @@
 import { isDeepStrictEqual } from "util";
 
 export const removeKey = <T, K extends keyof T>(obj: T, keys: K[]) => {
-  const optObject = structuredClone(obj) as Partial<T>;
+  const plainObj =
+    obj && typeof obj === "object" && "toJSON" in obj
+      ? (obj as any).toJSON()
+      : obj;
+
+  const optObject = structuredClone(plainObj) as Partial<T>;
 
   for (const key of keys) {
     delete optObject[key];

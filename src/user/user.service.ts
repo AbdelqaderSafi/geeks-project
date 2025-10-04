@@ -6,18 +6,23 @@ import { StatusCodes } from "../../@types";
 import { CreateCoachDTO, UpdateDTO } from "./types/user.dto";
 
 class UserService {
-  isExist(id: IUser["id"]) {
+  isExist(id: string) {
     return Boolean(userRepo.findById(id));
   }
 
-  isDuplicated(email: IUser["email"]) {
-    const isExist = this.getUserByEmail(email);
+  async isExistByEmail(email: IUser["email"]) {
+    const user = await userRepo.findByEmail(email);
+    return Boolean(user);
+  }
+
+  async isDuplicated(email: IUser["email"]) {
+    const isExist = await this.getUserByEmail(email);
 
     return Boolean(isExist);
   }
 
-  getUsers() {
-    return userRepo.findAll();
+  getUsers(page = 1, limit = 10) {
+    return userRepo.findAll(page, limit);
   }
 
   getUser(id: string) {
@@ -28,8 +33,22 @@ class UserService {
     return userRepo.findByEmail(email);
   }
 
-  createUser(userData: Omit<IUser, keyof IBaseData | "role">) {
-    const isExist = this.isExist(userData.email);
+  async createUser(userData: Omit<IUser, keyof IBaseData | "courses">) {
+    const isExist = await this.isExistByEmail(userData.email);
+
+    if (isExist) {
+      throw new CustomError(
+        "User already exists!",
+        StatusCodes.HttpClientError.Conflict,
+        "auth"
+      );
+    }
+    const role = userData.role || "student";
+    return userRepo.create({ ...userData, role, courses: [] });
+  }
+
+  async createCoach(coachData: CreateCoachDTO) {
+    const isExist = await this.isExistByEmail(coachData.email);
 
     if (isExist) {
       throw new CustomError(
@@ -38,24 +57,15 @@ class UserService {
         "auth"
       );
     }
-    return userRepo.create({ ...userData, role: "student" });
+
+    return userRepo.create({
+      ...coachData,
+      role: "coach",
+      courses: [],
+    });
   }
 
-  createCoach(coachData: CreateCoachDTO) {
-    const isExist = this.isExist(coachData.email);
-
-    if (isExist) {
-      throw new CustomError(
-        "User already exist!",
-        StatusCodes.HttpClientError.Conflict,
-        "auth"
-      );
-    }
-
-    return userRepo.create({ ...coachData, role: "coach" });
-  }
-
-  updateUser(id: string, newData: UpdateDTO) {
+  async updateUser(id: string, newData: UpdateDTO) {
     const isExist = this.isExist(id);
 
     if (!isExist) {
@@ -67,7 +77,7 @@ class UserService {
     }
 
     if (newData.email) {
-      const isDuplicate = this.isDuplicated(newData.email);
+      const isDuplicate = await this.isDuplicated(newData.email);
 
       if (isDuplicate) {
         throw new CustomError(

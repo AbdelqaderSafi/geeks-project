@@ -6,32 +6,33 @@ import { deleteImage } from "../../utils/img.util";
 import path from "node:path";
 import { zodValidation } from "../../validation/utils/zodValidation";
 import {
-  createCourseSchema,
+  courseSchema,
   updateCourseSchema,
 } from "../../validation/schemas/course.schemas";
 import { CreatCourseDTO, UpdateCourseDTO } from "./types/course.dto";
+import { calculatePagination } from "../../utils/api.util";
 
 class CourseController {
-  getCourses(req: Request, res: Response) {
-    const courses = courseService.getCourses();
+  async getCourses(
+    req: Request<{}, {}, {}, { page?: number; limit?: number }>,
+    res: Response
+  ) {
+    const page = Number(req.query.page) || 1;
+    const limit = Number(req.query.limit) || 10;
 
-    if (courses.length === 0) {
-      return res.success({
+    const courses = await courseService.getCourses(page, limit);
+    return res.pagination(
+      {
         success: true,
         data: courses,
-        statusCode: StatusCodes.HttpSuccess.NoContent,
-        message: "There are no courses yet",
-      });
-    }
-    return res.success({
-      success: true,
-      data: courses,
-      statusCode: StatusCodes.HttpSuccess.OK,
-      message: "Courses retrieved successfully",
-    });
+        statusCode: StatusCodes.HttpSuccess.OK,
+        message: "Courses retrieved successfully",
+      },
+      calculatePagination({ page, limit, totalRecords: courses.totalRecords })
+    );
   }
 
-  getCourseById(req: Request<{ id: string }>, res: Response) {
+  async getCourseById(req: Request<{ id: string }>, res: Response) {
     const id = req.params.id;
 
     if (!id) {
@@ -42,7 +43,7 @@ class CourseController {
       });
     }
 
-    const course = courseService.getCourse(id);
+    const course = await courseService.getCourse(id);
 
     if (!course) {
       return res.error({
@@ -60,20 +61,19 @@ class CourseController {
     });
   }
 
-  createCourse(
+  async createCourse(
     req: Request<BodyObject, BodyObject, CreatCourseDTO>,
     res: Response
   ) {
     const courseData = req.body;
 
-    const validData = zodValidation(createCourseSchema, courseData, "course");
+    const validData = zodValidation(courseSchema, courseData, "course");
 
     const defaultImagePath =
       "/images/42453009_1107123126122822_5845019373923729408_n.png";
     const image = req.file ? `/images/${req.file.filename}` : defaultImagePath;
 
-    // images\42453009_1107123126122822_5845019373923729408_n.png
-    const course = courseService.createCourse({ ...validData, image });
+    const course = await courseService.createCourse({ ...validData, image });
 
     return res.success({
       success: true,
@@ -97,7 +97,7 @@ class CourseController {
       "/images/42453009_1107123126122822_5845019373923729408_n.png";
     const image = req.file ? `/images/${req.file.filename}` : defaultImagePath;
 
-    const existing = courseService.getCourse(id);
+    const existing = await courseService.getCourse(id);
 
     if (!existing) {
       if (req.file) {
@@ -111,7 +111,7 @@ class CourseController {
       });
     }
 
-    const updatedCourse = courseService.updateCourse(id, {
+    const updatedCourse = await courseService.updateCourse(id, {
       ...(validData as UpdateCourseDTO),
       image,
     });
@@ -133,7 +133,7 @@ class CourseController {
   async deleteCourse(req: Request<{ id: string }>, res: Response) {
     const id = req.params.id;
 
-    const course = courseService.getCourse(id);
+    const course = await courseService.getCourse(id);
 
     if (!course) {
       return res.error({
@@ -143,7 +143,7 @@ class CourseController {
       });
     }
 
-    courseService.deleteCourse(id);
+    await courseService.deleteCourse(id);
 
     if (course.image) {
       const fileName = path.basename(course.image);

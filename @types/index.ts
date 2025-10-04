@@ -1,5 +1,5 @@
-// import CustomError from "@/Error/customError";
 import { IUser } from "../src/user/user.entity";
+import { calculatePaginationMetaParms } from "../utils/api.util";
 
 enum EModules {
   AUTH = "auth",
@@ -73,6 +73,7 @@ export interface IEnv {
   PORT: string;
   JWT_SECRET: string;
   NODE_ENV: "devlopment" | "production" | "test";
+  MONGODB_URL: string;
 }
 
 declare global {
@@ -80,12 +81,20 @@ declare global {
     interface ProcessEnv extends IEnv {}
   }
 }
+export interface paginationMeta {
+  page: number;
+  limit: number;
+  totalRecords: number;
+  totalPages: number;
+}
 
+export type Meta = paginationMeta;
 export interface ApiSuccess<T = unknown> {
   success: true;
   data: T;
   statusCode: StatusCodes.HttpSuccess;
   message?: string;
+  meta?: Meta;
 }
 
 export interface ApiFail {
@@ -104,6 +113,10 @@ declare global {
 
     interface Response {
       success: <T>(resPayload: ApiSuccess<T>) => void;
+      pagination: <T>(
+        resPayload: ApiSuccess<T>,
+        meta: calculatePaginationMetaParms
+      ) => void;
       created: <T>(resPayload: ApiSuccess<T>) => void;
       error: (resPayload: ApiFail) => void;
     }

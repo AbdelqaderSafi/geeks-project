@@ -3,20 +3,15 @@ import { IUser } from "../../src/user/user.entity";
 import { ERoles } from "../../@types/index";
 
 export const userSchema = z.object({
-  id: z.string(),
   name: z.string(),
-  email: z.string(),
+  email: z.string().min(1),
   role: z.enum([ERoles.ADMIN, ERoles.COACH, ERoles.STUDENT]),
-  createdAt: z.date(),
-  updatedAt: z.date(),
   password: z.string(),
-}) satisfies z.ZodType<IUser>;
+}) satisfies z.ZodType<Pick<IUser, "name" | "email" | "role" | "password">>;
 
-export const createSchema = userSchema.omit({
-  id: true,
-  createdAt: true,
-  updatedAt: true,
-});
+export const createCoachSchema = userSchema.omit({
+  role: true,
+}) satisfies z.ZodType<Pick<IUser, "name" | "email" | "password">>;
 
 export const updateSchema = userSchema
   .omit({

@@ -1,10 +1,10 @@
 import BaseRepo from "../shared/baseRepo";
 import { ICourse } from "./course.entity";
-import { COURSES_DATA } from "./course.data";
+import { CourseModel } from "./course.model";
 
 class CourseRepo extends BaseRepo<ICourse> {
   constructor() {
-    super(COURSES_DATA);
+    super(CourseModel);
   }
 }
 
