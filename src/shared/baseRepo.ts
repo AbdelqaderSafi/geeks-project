@@ -1,56 +1,45 @@
+import mongoose, { Model, ObjectId } from "mongoose";
+import { UserModel } from "../user/user.model";
 import { IBaseData, IBaseRepo } from "./types";
 
 export default class baseRepo<T extends IBaseData> implements IBaseRepo<T> {
-  private items: T[];
-  private idCounter: number;
+  private modelName: Model<T>;
 
-  constructor(items: T[]) {
-    this.items = items;
-    this.idCounter = items.length;
+  constructor(modelName: Model<T>) {
+    this.modelName = modelName;
   }
   create(data: Omit<T, keyof IBaseData>) {
-    const firstLetter = this.items[0]?.id.charAt(0) || "i";
-    const newItem: T = {
-      ...data,
-      id: String(firstLetter + ++this.idCounter),
-      createdAt: new Date(),
-      updatedAt: new Date(),
-    } as unknown as T;
-
-    this.items.push(newItem);
-    return newItem;
+    return this.modelName.create(data);
   }
 
-  findAll() {
-    return this.items;
+  async findAll(page: number, limit: number) {
+    const users = await this.modelName
+      .find()
+      .sort({ createdAt: -1 })
+      .skip((page - 1) * limit)
+      .limit(limit)
+      .exec();
+
+    const totalRecords = await this.modelName.countDocuments().exec();
+
+    return { data: users, totalRecords };
   }
 
   findById(id: IBaseData["id"]) {
-    const userIndex = this.items.findIndex((user) => user.id === id);
-    if (userIndex === -1) return undefined;
-
-    return this.items.find((item) => item.id === id);
+    return this.modelName.findById(id).exec();
   }
 
   findBy<K extends keyof T>(propName: K, propValue: T[K]) {
-    return this.items.find((item) => item[propName] === propValue);
+    return this.modelName
+      .findOne({ [propName]: propValue } as Record<string, unknown>)
+      .exec();
   }
 
   delete(id: IBaseData["id"]) {
-    const userIndex = this.items.findIndex((user) => user.id === id);
-    if (userIndex === -1) return undefined;
-
-    const allItems: T[] = this.items.filter((item) => item.id !== id);
-    this.items = allItems;
-    return true;
+    return this.modelName.findByIdAndDelete(id).exec();
   }
 
   update(id: IBaseData["id"], data: Partial<T>) {
-    const userIndex = this.items.findIndex((user) => user.id === id);
-    if (userIndex === -1) return undefined;
-
-    const newUser: T = { ...this.items[userIndex], ...data } as T;
-    this.items[userIndex] = newUser;
-    return this.items[userIndex];
+    return this.modelName.findByIdAndUpdate(id, data, { new: true }).exec();
   }
 }

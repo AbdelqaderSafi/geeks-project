@@ -1,10 +1,10 @@
 import baseRepo from "../shared/baseRepo";
-import { USERS_DATA } from "./user.data";
 import { IUser } from "./user.entity";
+import { UserModel } from "./user.model";
 
 class UserRepo extends baseRepo<IUser> {
   constructor() {
-    super(USERS_DATA);
+    super(UserModel);
   }
 
   findByEmail(email: string) {

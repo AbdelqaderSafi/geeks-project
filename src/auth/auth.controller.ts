@@ -53,7 +53,7 @@ class AuthController {
 
     const hashedPassword = await createArgon2Hash(userData.password);
 
-    const registeredUser = userService.createUser({
+    const registeredUser = await userService.createUser({
       ...validData,
       password: hashedPassword,
     });

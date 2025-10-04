@@ -1,7 +1,6 @@
 import mongoose from "mongoose";
 import { getEnvOrThrow } from "../utils/util";
 
-// Connect to MongoDB
 mongoose
   .connect(getEnvOrThrow("MONGODB_URL"))
   .then(() => {

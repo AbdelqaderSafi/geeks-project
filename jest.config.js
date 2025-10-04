@@ -9,4 +9,5 @@ module.exports = {
     ...tsJestTransformCfg,
   },
   // globalSetup: "<rootDir>/tests/helper/supertest.helper.ts",
+  setupFilesAfterEnv: ["<rootDir>/src/tests/helper/teardown.ts"],
 };

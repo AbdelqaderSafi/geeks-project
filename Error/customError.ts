@@ -1,4 +1,4 @@
-import type { EHttpStatus, StatusCodes, TModule } from "../@types/index";
+import type { StatusCodes, TModule } from "../@types/index";
 
 class CustomError extends Error {
   moduleName: TModule;

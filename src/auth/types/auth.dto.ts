@@ -7,6 +7,6 @@ export type TLoginResponseDTO = {
   token: string;
 };
 
-export type TSignUpDTO = Pick<IUser, "password" | "name" | "email">;
+export type TSignUpDTO = Pick<IUser, "password" | "name" | "email" | "role">;
 
 export type TSignUpResponseDTO = Omit<IUser, "password">;

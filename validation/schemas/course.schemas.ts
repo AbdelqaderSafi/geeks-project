@@ -1,25 +1,15 @@
 import * as z from "zod";
 import { ICourse } from "../../src/course/course.entity";
+import { objectIdSchema } from "../utils/zodValidation";
 
 export const courseSchema = z.object({
-  id: z.string(),
   title: z.string(),
   description: z.string(),
-  image: z.string().optional(),
-  createdAt: z.date(),
-  updatedAt: z.date(),
-});
+  image: z.string(),
+  coachId: objectIdSchema,
+  students: z.array(objectIdSchema).optional().default([]),
+}) satisfies z.ZodType<
+  Pick<ICourse, "title" | "description" | "image" | "coachId" | "students">
+>;
 
-export const createCourseSchema = courseSchema.omit({
-  id: true,
-  createdAt: true,
-  updatedAt: true,
-});
-
-export const updateCourseSchema = courseSchema
-  .omit({
-    id: true,
-    createdAt: true,
-    updatedAt: true,
-  })
-  .partial();
+export const updateCourseSchema = courseSchema.partial();

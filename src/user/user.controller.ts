@@ -1,5 +1,10 @@
 import { Request, Response } from "express";
-import { BodyObject, StatusCodes } from "../../@types/index";
+import {
+  ApiFail,
+  ApiSuccess,
+  BodyObject,
+  StatusCodes,
+} from "../../@types/index";
 import { IBaseData } from "../shared/types";
 import { removeKey } from "../../utils/object.util";
 import { createArgon2Hash } from "../../utils/hash.util";
@@ -7,22 +12,29 @@ import CustomError from "../../Error/customError";
 import userService from "./user.service";
 import { IUser } from "./user.entity";
 import { zodValidation } from "../../validation/utils/zodValidation";
-import {
-  createSchema,
-  updateSchema,
-} from "../../validation/schemas/user.schema";
+import { updateSchema, createCoachSchema } from "../../validation/schemas/user.schema";
 import { CreateCoachDTO, UpdateDTO } from "./types/user.dto";
+import { calculatePagination } from "../../utils/api.util";
 
 class UserController {
-  getUsers(req: Request, res: Response) {
-    const users = userService.getUsers();
+  async getUsers(
+    req: Request<{}, {}, {}, { page?: number; limit?: number }>,
+    res: Response
+  ) {
+    const page = Number(req.query.page) || 1;
+    const limit = Number(req.query.limit) || 10;
 
-    return res.success({
-      success: true,
-      data: users,
-      statusCode: StatusCodes.HttpSuccess.OK,
-      message: "Users retrieved successfully",
-    });
+    const users = await userService.getUsers(page, limit);
+
+    return res.pagination(
+      {
+        success: true,
+        data: users,
+        statusCode: StatusCodes.HttpSuccess.OK,
+        message: "Users retrieved successfully",
+      },
+      calculatePagination({ page, limit, totalRecords: users.totalRecords })
+    );
   }
 
   getCurrentUserInfo(req: Request, res: Response) {
@@ -89,16 +101,17 @@ class UserController {
   ) {
     const coachData = req.body;
 
-    const validData = zodValidation(createSchema, req.body, "user");
+    const validData = zodValidation(createCoachSchema, req.body, "user");
 
     const hashedPass = await createArgon2Hash(coachData.password);
 
     const newUser: Omit<IUser, keyof IBaseData | "role"> = {
       ...validData,
       password: hashedPass,
+      courses: [],
     };
 
-    const createdCoach = userService.createCoach(newUser);
+    const createdCoach = await userService.createCoach(newUser);
 
     return res.success({
       success: true,

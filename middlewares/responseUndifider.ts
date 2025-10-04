@@ -1,5 +1,9 @@
-import { ApiFail, ApiSuccess } from "../@types";
+import { ApiFail, ApiSuccess, Meta } from "../@types";
 import { NextFunction, Request, RequestHandler, Response } from "express";
+import {
+  calculatePagination,
+  calculatePaginationMetaParms,
+} from "../utils/api.util";
 
 export const responseUnifider: RequestHandler = (
   req: Request,
@@ -8,6 +12,12 @@ export const responseUnifider: RequestHandler = (
 ) => {
   res.success = <T>(resPayload: ApiSuccess<T>) => {
     res.status(200).json(resPayload);
+  };
+  res.pagination = <T>(
+    resPayload: ApiSuccess<T>,
+    meta: calculatePaginationMetaParms
+  ) => {
+    res.status(200).json({ ...resPayload, meta: calculatePagination(meta) });
   };
 
   res.created = <T>(resPayload: ApiSuccess<T>) => {

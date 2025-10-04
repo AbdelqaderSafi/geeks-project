@@ -3,7 +3,8 @@
   "version": "1.0.0",
   "main": "server.ts",
   "scripts": {
-    "dev": "tsx watch src/server.ts"
+    "dev": "tsx watch src/server.ts",
+    "seed-mongoose": "tsx seeds/mongoose.seed.ts"
   },
   "keywords": [],
   "author": "",

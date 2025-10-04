@@ -1,6 +1,16 @@
-import { ZodError, ZodType } from "zod";
+import z, { ZodError, ZodType } from "zod";
 import { StatusCodes, TModule } from "../../@types";
 import CustomError from "../../Error/customError";
+import mongoose from "mongoose";
+
+export const objectIdSchema = z.string().refine(
+  (val) => {
+    return mongoose.isValidObjectId(val);
+  },
+  {
+    message: "Invalid ObjectId",
+  }
+);
 
 export const zodValidation = <T>(
   schema: ZodType<T>,
