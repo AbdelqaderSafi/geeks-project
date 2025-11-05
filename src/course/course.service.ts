@@ -5,8 +5,8 @@ import { StatusCodes } from "../../@types";
 import { CreatCourseDTO, UpdateCourseDTO } from "./types/course.dto";
 
 class CourseService {
-  isDuplicate(title: string, desc: string) {
-    const courses = this.getCourses();
+  async isDuplicate(title: string, desc: string): Promise<boolean> {
+    const courses = await this.getCourses();
 
     const existing = courses.find(
       (course) => course.title === title && course.description === desc
@@ -15,12 +15,12 @@ class CourseService {
     return Boolean(existing);
   }
 
-  isExist(id: ICourse["id"]) {
-    return courseRepo.findById(id);
+  async isExist(id: ICourse["id"]) {
+    return await courseRepo.findById(id);
   }
 
-  createCourse(courseData: CreatCourseDTO) {
-    const isDuplicate = this.isDuplicate(
+  async createCourse(courseData: CreatCourseDTO) {
+    const isDuplicate = await this.isDuplicate(
       courseData.title,
       courseData.description
     );
@@ -33,19 +33,19 @@ class CourseService {
       );
     }
 
-    return courseRepo.create(courseData);
+    return await courseRepo.create(courseData);
   }
 
-  getCourses() {
-    return courseRepo.findAll();
+  async getCourses() {
+    return await courseRepo.findAll();
   }
 
-  getCourse(id: ICourse["id"]) {
-    return courseRepo.findById(id);
+  async getCourse(id: ICourse["id"]) {
+    return await courseRepo.findById(id);
   }
 
-  deleteCourse(id: ICourse["id"]) {
-    const existing = this.isExist(id);
+  async deleteCourse(id: ICourse["id"]) {
+    const existing = await this.isExist(id);
 
     if (!existing) {
       throw new CustomError(
@@ -54,11 +54,11 @@ class CourseService {
         "course"
       );
     }
-    return courseRepo.delete(id);
+    return await courseRepo.delete(id);
   }
 
-  updateCourse(id: ICourse["id"], courseData: UpdateCourseDTO) {
-    const existing = this.isExist(id);
+  async updateCourse(id: ICourse["id"], courseData: UpdateCourseDTO) {
+    const existing = await this.isExist(id);
 
     if (!existing) {
       throw new CustomError(
@@ -68,7 +68,7 @@ class CourseService {
       );
     }
 
-    return courseRepo.update(id, courseData);
+    return await courseRepo.update(id, courseData);
   }
 }
 

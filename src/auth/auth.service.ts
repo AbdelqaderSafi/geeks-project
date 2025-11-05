@@ -9,14 +9,14 @@ import { TLoginDTO, TSignUpDTO } from "./types/auth.dto";
 class AuthService {
   async signIn(userCreds: TLoginDTO) {
     try {
-      const user = userService.getUserByEmail(userCreds.email);
+      const user = await userService.getUserByEmail(userCreds.email);
       if (!user) return null;
 
       const isValid = await verifyArgon2Hash(userCreds.password, user.password);
 
       if (!isValid) return null;
       const tokenPayload = {
-        sub: user.id,
+        sub: user.id.toString(),
         email: user.email,
         name: user.name,
         role: user.role,
@@ -49,7 +49,7 @@ class AuthService {
         password: hashedPass,
       };
 
-      const createdUser = userService.createUser(newUserData);
+      const createdUser = await userService.createUser(newUserData);
 
       return removeKey(createdUser, ["password"]);
     } catch (err: unknown) {

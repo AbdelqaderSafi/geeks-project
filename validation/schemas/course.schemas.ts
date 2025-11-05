@@ -1,13 +1,13 @@
 import * as z from "zod";
-import { ICourse } from "../../src/course/course.entity";
 
 export const courseSchema = z.object({
-  id: z.string(),
+  id: z.number(),
   title: z.string(),
   description: z.string(),
-  image: z.string().optional(),
+  image: z.string().nullable(),
   createdAt: z.date(),
   updatedAt: z.date(),
+  coachId: z.number(),
 });
 
 export const createCourseSchema = courseSchema.omit({

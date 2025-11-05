@@ -1,15 +1,15 @@
 import { faker } from "@faker-js/faker";
 import { IUser } from "../src/user/user.entity";
+import { Role, User } from "../src/generated/prisma";
 
-const roles = ["admin", "coach", "student"] as const;
+export function createRandomUser() {
+  const rolesArray = Object.values(Role);
 
-export function creatRandomUser() {
-  const randomUser: IUser = {
-    id: faker.string.uuid(),
-    name: faker.person.fullName(),
+  const randomUser: Omit<User, "id"> = {
     email: faker.internet.email(),
+    name: faker.person.fullName(),
     password: faker.internet.password(),
-    role: faker.helpers.arrayElement(roles),
+    role: faker.helpers.arrayElement(rolesArray),
     createdAt: new Date(),
     updatedAt: new Date(),
   };

@@ -1,9 +1,5 @@
 import { TRoles } from "../../@types";
 import { IBaseData } from "../shared/types";
+import { User as PrismaUser } from "../generated/prisma";
 
-export interface IUser extends IBaseData {
-  name: string;
-  email: string;
-  password: string;
-  role: TRoles;
-}
+export type IUser = PrismaUser;

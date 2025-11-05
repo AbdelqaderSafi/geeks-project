@@ -1,56 +1,54 @@
+import { PrismaClient } from "../generated/prisma";
 import { IBaseData, IBaseRepo } from "./types";
+export abstract class BaseRepo<T extends IBaseData> implements IBaseRepo<T> {
+  private modelName: keyof PrismaClient;
+  protected prisma: PrismaClient;
 
-export default class baseRepo<T extends IBaseData> implements IBaseRepo<T> {
-  private items: T[];
-  private idCounter: number;
-
-  constructor(items: T[]) {
-    this.items = items;
-    this.idCounter = items.length;
+  constructor(modelName: keyof PrismaClient) {
+    this.prisma = new PrismaClient();
+    this.modelName = modelName;
   }
-  create(data: Omit<T, keyof IBaseData>) {
-    const firstLetter = this.items[0]?.id.charAt(0) || "i";
-    const newItem: T = {
-      ...data,
-      id: String(firstLetter + ++this.idCounter),
-      createdAt: new Date(),
-      updatedAt: new Date(),
-    } as unknown as T;
 
-    this.items.push(newItem);
+  async create(data: Omit<T, "id" | "createdAt" | "updatedAt">): Promise<T> {
+    const newItem = await (this.prisma[this.modelName] as any).create({
+      data: data,
+    });
     return newItem;
   }
 
-  findAll() {
-    return this.items;
+  async findAll(): Promise<T[]> {
+    const items = await (this.prisma[this.modelName] as any).findMany();
+    return items;
   }
 
-  findById(id: IBaseData["id"]) {
-    const userIndex = this.items.findIndex((user) => user.id === id);
-    if (userIndex === -1) return undefined;
-
-    return this.items.find((item) => item.id === id);
+  async findById(id: number): Promise<T> {
+    const item = await (this.prisma[this.modelName] as any).findUniqueOrThrow({
+      where: { id: id },
+    });
+    return item;
   }
 
-  findBy<K extends keyof T>(propName: K, propValue: T[K]) {
-    return this.items.find((item) => item[propName] === propValue);
+  async findBy<K extends keyof T>(propName: K, propValue: T[K]): Promise<T[]> {
+    const items = await (this.prisma[this.modelName] as any).findMany({
+      where: { [propName]: propValue },
+    });
+    return items;
   }
 
-  delete(id: IBaseData["id"]) {
-    const userIndex = this.items.findIndex((user) => user.id === id);
-    if (userIndex === -1) return undefined;
-
-    const allItems: T[] = this.items.filter((item) => item.id !== id);
-    this.items = allItems;
-    return true;
+  async update(
+    id: number,
+    data: Partial<Omit<T, "id" | "createdAt" | "updatedAt">>
+  ): Promise<T | null> {
+    const updatedItem = await (this.prisma[this.modelName] as any).update({
+      where: { id: id },
+      data: data,
+    });
+    return updatedItem;
   }
 
-  update(id: IBaseData["id"], data: Partial<T>) {
-    const userIndex = this.items.findIndex((user) => user.id === id);
-    if (userIndex === -1) return undefined;
-
-    const newUser: T = { ...this.items[userIndex], ...data } as T;
-    this.items[userIndex] = newUser;
-    return this.items[userIndex];
+  async delete(id: number): Promise<void> {
+    await (this.prisma[this.modelName] as any).delete({
+      where: { id: id },
+    });
   }
 }

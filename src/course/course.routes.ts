@@ -14,21 +14,21 @@ router.get("/:id", courseController.getCourseById);
 
 router.post(
   "/",
-  rolesMiddleware(["admin", "coach"]),
+  rolesMiddleware(["ADMIN", "COACH"]),
   uploadSingle("image"),
   courseController.createCourse
 );
 
 router.put(
   "/:id",
-  rolesMiddleware(["admin", "coach"]),
+  rolesMiddleware(["ADMIN", "COACH"]),
   uploadSingle("image"),
   courseController.updateCourse
 );
 
 router.delete(
   "/:id",
-  rolesMiddleware(["admin", "coach"]),
+  rolesMiddleware(["ADMIN", "COACH"]),
   courseController.deleteCourse
 );
 

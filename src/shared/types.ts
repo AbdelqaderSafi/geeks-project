@@ -1,13 +1,17 @@
 export interface IBaseData {
-  id: string;
+  id: number;
   updatedAt: Date;
   createdAt: Date;
 }
+
 export interface IBaseRepo<T extends IBaseData> {
-  create: (data: Omit<T, "id" | "createdAt" | "updatedAt">) => T;
-  findAll: () => T[];
-  findById: (id: IBaseData["id"]) => T | undefined;
-  findBy: <K extends keyof T>(propName: K, propValue: T[K]) => T | undefined;
-  update: (id: IBaseData["id"], data: Partial<T>) => T | undefined;
-  delete: (id: IBaseData["id"]) => void;
+  create(data: Omit<T, "id" | "createdAt" | "updatedAt">): Promise<T>;
+  findAll(): Promise<T[]>;
+  findById(id: number): Promise<T | null>;
+  findBy<K extends keyof T>(propName: K, propValue: T[K]): Promise<T[]>;
+  update(
+    id: number,
+    data: Partial<Omit<T, "id" | "createdAt" | "updatedAt">>
+  ): Promise<T | null>;
+  delete(id: number): Promise<void>;
 }
